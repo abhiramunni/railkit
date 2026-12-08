@@ -517,3 +517,61 @@ setTimeout(()=>{if(!state.visited){endIntro();}else{setTimeout(endIntro,1200);}}
 const TOUR=[
  {t:"Plan the run",x:"Pick Kozhikode, Bengaluru or any of the 14 stations, choose your class, and save the journey with its PNR. The app works offline after that."},
  {t:"Pick your berth",x:"Tap any berth on the coach map — lower, middle, upper, side — and see what it actually feels like before you book it."},
+ {t:"Beat Tatkal",x:"A live countdown to the next 10 AM / 11 AM window, a 5-minute drill, and a PNR decoder that tells you what to do next."}
+];
+let coachStep=0;
+function showCoach(){
+  if(state.visited)return;
+  $("#coach").classList.add("show");renderCoachStep();
+}
+function renderCoachStep(){
+  $("#coachStep").textContent="Step "+(coachStep+1)+" of 3";
+  $("#coachTitle").textContent=TOUR[coachStep].t;
+  $("#coachText").textContent=TOUR[coachStep].x;
+  $$("#coachDots i").forEach((d,i)=>d.classList.toggle("on",i===coachStep));
+  $("#coachNext").textContent=coachStep===2?"Start planning":"Next";
+}
+function closeCoach(){ $("#coach").classList.remove("show"); state.visited=true; save(); }
+$("#coachNext").addEventListener("click",()=>{ if(coachStep<2){coachStep++;renderCoachStep();} else closeCoach(); });
+$("#coachSkip").addEventListener("click",closeCoach);
+
+/* ---------- clock ---------- */
+function tickClock(){
+  const now=new Date();
+  $("#clock").firstChild.textContent=now.toLocaleTimeString("en-IN",{hour12:false});
+  /* tatkal countdown */
+  const openHour=state.tk==="AC"?10:11;
+  let target=new Date(now); target.setHours(openHour,0,0,0);
+  if(target<=now)target.setDate(target.getDate()+1);
+  let s=Math.max(0,Math.floor((target-now)/1000));
+  const h=String(Math.floor(s/3600)).padStart(2,"0"), m=String(Math.floor(s%3600/60)).padStart(2,"0"), ss=String(s%60).padStart(2,"0");
+  $("#tatkalClock").textContent=h+":"+m+":"+ss;
+}
+setInterval(tickClock,1000); tickClock();
+
+/* ---------- planner ---------- */
+const fromSel=$("#fromStn"), toSel=$("#toStn");
+STATIONS.forEach(s=>{fromSel.add(new Option(s.n+" ("+s.c+")",s.c));toSel.add(new Option(s.n+" ("+s.c+")",s.c));});
+fromSel.value="CLT"; toSel.value="SBC";
+function stnName(c){const s=STATIONS.find(x=>x.c===c);return s?s.n+" ("+s.c+")":c;}
+function renderRoute(){
+  const k=fromSel.value+"-"+toSel.value;
+  const r=ROUTES[k];
+  const cls=$("#travelClass").value;
+  const ci=CLASS_INFO[cls];
+  const out=$("#routeOut");
+  if(!r){out.innerHTML='<div class="pill grey">Route not in the quick list</div><p class="small muted mt8">This corridor is not one of the saved ones. The fare estimator below still works with any distance — check live trains and timings on NTES before booking.</p>';return;}
+  const fare=r.km*ci.perKm+ci.res+ci.sf;
+  out.innerHTML='<div class="grid3">'
+   +'<div class="stat"><b>'+r.km+' km</b><span>Distance</span></div>'
+   +'<div class="stat"><b>'+r.hrs+'</b><span>Usual journey time</span></div>'
+   +'<div class="stat"><b>'+inr(fare)+'</b><span>Est. '+ci.name+' fare, 1 person</span></div></div>'
+   +'<p class="small muted mt12">'+esc(r.note)+' '+esc(ci.note)+'</p>';
+}
+[fromSel,toSel,$("#travelClass")].forEach(el=>el.addEventListener("change",renderRoute));
+$("#swapBtn").addEventListener("click",()=>{const a=fromSel.value;fromSel.value=toSel.value;toSel.value=a;renderRoute();});
+renderRoute();
+/* date default: next Saturday */
+(function(){const d=new Date();const day=d.getDay();const add=(6-day+7)%7||7;d.setDate(d.getDate()+add);$("#travelDate").value=d.toISOString().slice(0,10);})();
+function renderTrips(){
+  const list=$("#tripList");

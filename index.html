@@ -575,3 +575,38 @@ renderRoute();
 (function(){const d=new Date();const day=d.getDay();const add=(6-day+7)%7||7;d.setDate(d.getDate()+add);$("#travelDate").value=d.toISOString().slice(0,10);})();
 function renderTrips(){
   const list=$("#tripList");
+  if(!state.trips.length){list.innerHTML='<p class="small muted">No journeys saved yet.</p>';return;}
+  list.innerHTML=state.trips.map((t,i)=>{
+    const st=PNR[t.status]||PNR.CNF;
+    const pill=t.status==="CNF"?"green":t.status==="RAC"?"gold":"red";
+    return '<div class="trip"><div class="tm">'+esc(t.date.slice(5))+'</div><div class="route"><b>'+esc(stnName(t.from))+' → '+esc(stnName(t.to))+'</b><div class="meta">'+esc(CLASS_INFO[t.cls].name)+' · '+t.pax+' traveller'+(t.pax>1?'s':'')+' · PNR '+esc(t.pnr||"—")+(t.sample?' · sample':'')+'</div></div><span class="pill '+pill+'">'+esc(t.status)+' · '+esc(st.t)+'</span><button class="btn ghost sm" type="button" data-del="'+i+'">Remove</button></div>';
+  }).join("");
+  list.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{state.trips.splice(+b.dataset.del,1);save();renderTrips();toast("Journey removed");}));
+}
+$("#saveTripBtn").addEventListener("click",()=>{
+  const d=$("#travelDate").value;
+  if(!d){toast("Pick a travel date first");return;}
+  state.trips.push({from:fromSel.value,to:toSel.value,date:d,cls:$("#travelClass").value,pax:+$("#travellers").value||1,pnr:"",status:"CNF",sample:false});
+  save();renderTrips();toast("Journey saved");
+});
+$("#clearTripsBtn").addEventListener("click",()=>{state.trips=[];save();renderTrips();toast("Saved journeys cleared");});
+renderTrips();
+
+/* ---------- coach map ---------- */
+function berthType(n,bays){
+  if(n%8===7)return"SU"; if(n%8===0)return"SL";
+  const m=n%8; if(m===1||m===4)return"LB"; if(m===2||m===5)return"MB"; return"UB";
+}
+const BERTH_INFO={
+ LB:{name:"Lower Berth",tag:"Easiest to use",cls:"gold",d:"The bed at the bottom. Sit here by day, sleep here by night. Best pick for elders, kids, and anyone who hates climbing. Downside: everyone walks past you, and it doubles as the daytime seat."},
+ MB:{name:"Middle Berth",tag:"Daytime seat",cls:"grey",d:"Folds up during the day and comes down at night. You climb up past the lower berth to reach it. Fine for a fit adult on an overnight run, awkward if you need the washroom often."},
+ UB:{name:"Upper Berth",tag:"Most private",cls:"terra",d:"The top bunk. The most private berth in the coach — nobody sits on your bed. You climb up a small ladder, and the ceiling is close. Best for solo travellers who just want to sleep."},
+ SU:{name:"Side Upper",tag:"Shorter, private",cls:"grey",d:"A single berth along the aisle, above the side lower. Shorter than a normal berth (about 5 ft 9 in) and narrower — tall travellers will feel it. Private, and you are not climbed over."},
+ SL:{name:"Side Lower",tag:"Seat by day",cls:"terra",d:"A single berth along the aisle that doubles as a seat during the day. RAC passengers sit here. Roomy enough to sit two, tight for a tall sleeper. Good light and a window, but the aisle is right beside you."}
+};
+function renderCoach(){
+  const coach=state.coach, baysN=coach==="SL"?9:8;
+  $("#coachName").textContent=coach==="SL"?"Sleeper coach (SL) — 72 berths":"AC 3 Tier coach (3A) — 64 berths";
+  const wrap=$("#bays"); wrap.innerHTML="";
+  for(let b=0;b<baysN;b++){
+    const bay=document.createElement("div"); bay.className="bay";

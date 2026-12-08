@@ -267,7 +267,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);fon
     <div class="sec-head"><span class="n">03</span><h2>Tatkal, without the panic</h2></div>
     <p class="sec-sub">Tatkal opens one day before the journey (not counting the journey day itself): 10:00 AM for AC classes, 11:00 AM for non-AC. The countdown below is to the next opening.</p>
     <div class="grid2">
-                  <div class="card" style="background:var(--dark);color:#f7ead2;border-color:var(--dark)">
+                        <div class="card" style="background:var(--dark);color:#f7ead2;border-color:var(--dark)">
         <div class="small" style="color:#cbb27a;font-weight:700;letter-spacing:.08em">NEXT TATKAL WINDOW OPENS IN</div>
         <div class="big-clock" id="tatkalClock">--:--:--</div>
         <div class="row mt12">
@@ -428,3 +428,32 @@ const STATIONS=[
  {c:"CLT",n:"Kozhikode"},{c:"SBC",n:"KSR Bengaluru"},{c:"YPR",n:"Yesvantpur"},{c:"ERS",n:"Ernakulam Jn"},
  {c:"MAS",n:"Chennai Central"},{c:"MAQ",n:"Mangaluru Central"},{c:"CAN",n:"Kannur"},{c:"TCR",n:"Thrissur"},
  {c:"PGT",n:"Palakkad Jn"},{c:"CBE",n:"Coimbatore Jn"},{c:"SA",n:"Salem Jn"},{c:"TPTY",n:"Tirupati"},
+ {c:"KCVL",n:"Kochuveli"},{c:"TVP",n:"Thiruvananthapuram Pettah"}
+];
+const ROUTES={
+ "CLT-SBC":{km:370,hrs:"~9 hrs",note:"Overnight via Shoranur – Palakkad – Coimbatore – Salem. The usual way home."},
+ "SBC-CLT":{km:370,hrs:"~9 hrs",note:"Overnight via Salem – Coimbatore – Palakkad – Shoranur."},
+ "ERS-SBC":{km:560,hrs:"~11 hrs",note:"Via Palakkad – Coimbatore – Salem. Day trains and overnights both run."},
+ "SBC-ERS":{km:560,hrs:"~11 hrs",note:"Via Salem – Coimbatore – Palakkad."},
+ "CLT-MAS":{km:690,hrs:"~13 hrs",note:"Via Shoranur – Palakkad – Jolarpettai. Overnight is the comfortable pick."},
+ "MAS-CLT":{km:690,hrs:"~13 hrs",note:"Via Jolarpettai – Palakkad – Shoranur."},
+ "MAQ-SBC":{km:380,hrs:"~9 hrs",note:"Via Hassan or via Palakkad, depending on the train."},
+ "CAN-SBC":{km:360,hrs:"~9 hrs",note:"Overnight via Shoranur – Palakkad."},
+ "CLT-TPTY":{km:780,hrs:"~15 hrs",note:"Long haul via Palakkad – Jolarpettai – Katpadi."}
+};
+const CLASS_INFO={
+ SL:{name:"Sleeper",perKm:0.55,res:20,sf:30,note:"No AC. Fans, open windows, the classic overnight."},
+ "3A":{name:"AC 3 Tier",perKm:1.45,res:40,sf:45,note:"AC, bedding included, 6 berths per bay."},
+ "2A":{name:"AC 2 Tier",perKm:2.10,res:50,sf:45,note:"AC, bedding included, 4 berths per bay, curtains."},
+ "1A":{name:"AC First",perKm:3.55,res:60,sf:75,note:"Private cabin or coupe, bedding and meals on some trains."},
+ CC:{name:"Chair Car",perKm:1.75,res:40,sf:45,note:"Seated AC, for day trains."},
+ EC:{name:"Exec Chair Car",perKm:3.35,res:60,sf:75,note:"Wider seats, meals usually included."}
+};
+const PNR={
+ CNF:{t:"Confirmed",d:"You have a berth. Coach and berth numbers appear after charting.",do:"Just board. Reach the platform 20 minutes early and check the coach position display."},
+ RAC:{t:"Reservation Against Cancellation",d:"You get half a berth — a seat by day, shared sleeping space by night. RAC almost always confirms after charting.",do:"Travel is allowed. Carry a bedsheet; you will likely get a full berth at chart time."},
+ WL:{t:"Waiting List",d:"No berth yet. Your number (WL 12, WL 5…) is your place in the queue — it moves up as others cancel.",do:"Wait for charting. If still WL on an e-ticket, it auto-cancels with a refund. A counter ticket lets you travel in general coach."},
+ GNWL:{t:"General Waiting List",d:"The most common waiting list, for tickets booked from the train's starting station. It moves fastest of all WL types.",do:"WL under 20 on a popular train usually clears. Over 50, keep a backup plan."},
+ PQWL:{t:"Pooled Quota Waiting List",d:"For short hops between two intermediate stations, sharing a small quota. It moves slowly.",do:"Book from the train's origin station instead, if you can — GNWL clears far better."},
+ RLWL:{t:"Remote Location Waiting List",d:"For stations where the train stops briefly and few berths are set aside. Moves slowly.",do:"Try booking from a bigger station nearby, or a different train."},
+ TQWL:{t:"Tatkal Waiting List",d:"Tatkal tickets that did not get a berth. They rarely confirm — Tatkal cancellations are uncommon.",do:"Do not count on it. Keep an alternative train or a bus ticket ready."},

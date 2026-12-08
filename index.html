@@ -369,93 +369,94 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);fon
   <!-- 7 · GUIDES -->
   <section id="sec-guides">
     <div class="sec-head"><span class="n">07</span><h2>Good to know</h2></div>
-    <p class="sec-sub">Short answers to the questions people actually ask on the platform — no railway jargon.</p>
-    <div class="guide-list" id="guideList"></div>
+    <p class="sec-sub">Six plain-language guides, written for someone boarding for the first time — and useful even if it is your fiftieth.</p>
+    <div id="guides"></div>
   </section>
 
-  <!-- 8 · SETTINGS -->
+  <!-- 8 · MY TRIPS + SETTINGS -->
   <section id="sec-settings">
-    <div class="sec-head"><span class="n">08</span><h2>Your data, on your device</h2></div>
-    <p class="sec-sub">Everything you save — trips, checks, berth — lives in this browser's local storage. Nothing is uploaded anywhere.</p>
-    <div class="row">
-      <button class="btn sm" type="button" id="copyDataBtn">Copy my data</button>
-      <button class="btn sm ghost" type="button" id="loadSamplesBtn">Load sample trips</button>
-      <button class="btn sm danger" type="button" id="eraseBtn">Erase everything</button>
+    <div class="card">
+      <div class="row"><b style="font-size:17px">Your copy &amp; your data</b><span class="pill grey">Saved only on this device</span></div>
+      <p class="small muted mt8">Everything you save — journeys, checklist ticks, Tatkal drill — lives in this browser's localStorage. Nothing is uploaded anywhere.</p>
+      <div class="row mt16">
+        <button class="btn" id="copyBtn" type="button">Copy my trip summary</button>
+        <button class="btn ghost" id="removeSamplesBtn" type="button">Remove sample journeys</button>
+        <button class="btn ghost" id="eraseBtn" type="button">Erase everything</button>
+      </div>
+      <p class="tiny muted mt16">Fares, timings and rules are indicative, checked 8 Dec 2026. Indian Railways changes timetables and charges — confirm on irctc.co.in or NTES before you travel.</p>
     </div>
   </section>
 </main>
 
-<footer class="site-foot">
-  <div class="foot-in">
-    <div><b style="font-family:Fraunces,serif;font-size:18px">RailKit</b><p class="tiny muted mt8" style="max-width:44ch">A small, honest companion for Indian train travel — built for the way people actually book, pack and board. Data stays on your device.</p></div>
-    <div class="foot-links">
-      <a href="#sec-plan">Plan a trip</a><a href="#sec-coach">Coach map</a><a href="#sec-tatkal">Tatkal</a><a href="#sec-pnr">PNR</a><a href="#sec-fare">Fares</a><a href="#sec-guides">Guides</a>
-    </div>
+<footer>
+  <div class="wrap">
+    <b class="serif" style="color:var(--ink);font-size:16px">RailKit</b>
+    <p class="mt8">Built as a single self-contained page. No account, no backend, no tracking. Rates and rules are indicative — the railway's own sites are the final word.</p>
+    <p class="mt8">Made for the Kozhikode ↔ Bengaluru run, and every Indian train after it.</p>
   </div>
-  <div class="tiny muted" style="text-align:center;padding:0 18px 18px">RailKit is an independent guide. Fares, rules and timings change — always confirm on IRCTC before you travel.</div>
 </footer>
 
-<dialog id="tourDlg" class="tour-dlg">
-  <div class="tour-head"><b id="tourTitle">Coach tour</b><button class="btn sm ghost" type="button" id="tourClose">Close ✕</button></div>
-  <div id="tourBody"></div>
-  <div class="tour-nav">
-    <button class="btn sm ghost" type="button" id="tourPrev">← Back</button>
-    <span class="tiny muted" id="tourStep"></span>
-    <button class="btn sm gold" type="button" id="tourNext">Next →</button>
+<!-- COACH TOUR -->
+<div id="coach" role="dialog" aria-label="Quick tour">
+  <div class="box">
+    <span class="pill gold" id="coachStep">Step 1 of 3</span>
+    <h3 class="mt8" id="coachTitle"></h3>
+    <p class="muted" id="coachText" style="font-size:15px"></p>
+    <div class="dots" id="coachDots"><i class="on"></i><i></i><i></i></div>
+    <div class="row">
+      <button class="btn ghost sm" id="coachSkip" type="button">Skip tour</button>
+      <div style="flex:1"></div>
+      <button class="btn gold sm" id="coachNext" type="button">Next</button>
+    </div>
   </div>
-</dialog>
-
-<div class="toast" id="toast" role="status"></div>
+</div>
+<div id="toast" role="status"></div>
 
 <script>
 "use strict";
-
 /* ---------- helpers ---------- */
-const $=s=>document.querySelector(s);
-const $$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
-const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY="railkit-v1";
-const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}},set(v){localStorage.setItem(KEY,JSON.stringify(v))}};
-let toastT;const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600)};
-const closeOnEsc=e=>{if(e.key==="Escape")$("#tourDlg").close()};document.addEventListener("keydown",closeOnEsc);
+function safeScroll(el){try{el&&el.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}}
+let toastT=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 
 /* ---------- data ---------- */
 const STATIONS=[
-{c:"MAQ",n:"Mangaluru Central"},{c:"MAJN",n:"Mangaluru Jn"},{c:"CAN",n:"Kannur"},{c:"CLT",n:"Kozhikode"},
-{c:"SRR",n:"Shoranur Jn"},{c:"TCR",n:"Thrissur"},{c:"ERS",n:"Ernakulam Jn"},{c:"ERN",n:"Ernakulam Town"},
-{c:"ALLP",n:"Alappuzha"},{c:"KYJ",n:"Kayamkulam Jn"},{c:"QLN",n:"Kollam Jn"},{c:"TVC",n:"Thiruvananthapuram Central"},
-{c:"MAS",n:"Chennai Central"},{c:"MS",n:"Chennai Egmore"},{c:"SBC",n:"Bengaluru City"},{c:"YPR",n:"Yesvantpur Jn"},
-{c:"PGT",n:"Palakkad Jn"},{c:"CBE",n:"Coimbatore Jn"},{c:"SA",n:"Salem Jn"},{c:"TPTY",n:"Tirupati"},
-{c:"KCVL",n:"Kochuveli"},{c:"TVP",n:"Thiruvananthapuram Pettah"},
+ {c:"CLT",n:"Kozhikode"},{c:"SBC",n:"KSR Bengaluru"},{c:"YPR",n:"Yesvantpur"},{c:"ERS",n:"Ernakulam Jn"},
+ {c:"MAS",n:"Chennai Central"},{c:"MAQ",n:"Mangaluru Central"},{c:"CAN",n:"Kannur"},{c:"TCR",n:"Thrissur"},
+ {c:"PGT",n:"Palakkad Jn"},{c:"CBE",n:"Coimbatore Jn"},{c:"SA",n:"Salem Jn"},{c:"TPTY",n:"Tirupati"},
+ {c:"KCVL",n:"Kochuveli"},{c:"TVP",n:"Thiruvananthapuram Pettah"}
 ];
-const ROUTES=[
-{t:"Malabar Express",n:"16629 / 16630",from:"TVC",to:"MAQ",km:845,dep:"19:00",arr:"08:10",dur:"13h 10m",note:"Overnight · daily"},
-{t:"Malabar Express",n:"16629 / 16630",from:"MAQ",to:"TVC",km:845,dep:"18:45",arr:"07:40",dur:"12h 55m",note:"Overnight · daily"},
-{t:"Vande Bharat Exp",n:"20631 / 20632",from:"TVC",to:"MAQ",km:620,dep:"05:20",arr:"13:10",dur:"7h 50m",note:"Day train · except Thu"},
-{t:"Vande Bharat Exp",n:"20631 / 20632",from:"MAQ",to:"TVC",km:620,dep:"14:15",arr:"22:05",dur:"7h 50m",note:"Day train · except Thu"},
-{t:"Netravati Express",n:"16346 / 16345",from:"TVC",to:"MAQ",km:845,dep:"09:15",arr:"21:15",dur:"12h 00m",note:"Day + evening · daily"},
-{t:"Ernakulam–Bengaluru",n:"16525 / 16526",from:"ERS",to:"SBC",km:560,dep:"21:20",arr:"07:05",dur:"9h 45m",note:"Overnight · daily"},
-{t:"Kochuveli–Chennai",n:"16316 / 16315",from:"KCVL",to:"MAS",km:760,dep:"16:45",arr:"06:00",dur:"13h 15m",note:"Overnight · daily"},
-{t:"Intercity Express",n:"16302 / 16301",from:"TVC",to:"SRR",km:305,dep:"06:10",arr:"11:30",dur:"5h 20m",note:"Day train · daily"},
-{t:"Guruvayur Express",n:"16127 / 16128",from:"ERS",to:"MAS",km:700,dep:"23:10",arr:"11:00",dur:"11h 50m",note:"Overnight · daily"},
-];
+const ROUTES={
+ "CLT-SBC":{km:370,hrs:"~9 hrs",note:"Overnight via Shoranur – Palakkad – Coimbatore – Salem. The usual way home."},
+ "SBC-CLT":{km:370,hrs:"~9 hrs",note:"Overnight via Salem – Coimbatore – Palakkad – Shoranur."},
+ "ERS-SBC":{km:560,hrs:"~11 hrs",note:"Via Palakkad – Coimbatore – Salem. Day trains and overnights both run."},
+ "SBC-ERS":{km:560,hrs:"~11 hrs",note:"Via Salem – Coimbatore – Palakkad."},
+ "CLT-MAS":{km:690,hrs:"~13 hrs",note:"Via Shoranur – Palakkad – Jolarpettai. Overnight is the comfortable pick."},
+ "MAS-CLT":{km:690,hrs:"~13 hrs",note:"Via Jolarpettai – Palakkad – Shoranur."},
+ "MAQ-SBC":{km:380,hrs:"~9 hrs",note:"Via Hassan or via Palakkad, depending on the train."},
+ "CAN-SBC":{km:360,hrs:"~9 hrs",note:"Overnight via Shoranur – Palakkad."},
+ "CLT-TPTY":{km:780,hrs:"~15 hrs",note:"Long haul via Palakkad – Jolarpettai – Katpadi."}
+};
 const CLASS_INFO={
-SL:{name:"Sleeper",berths:72,fare:0.45,note:"Open bays, fans, no bedding — the workhorse of Indian rail."},
-"3A":{name:"AC 3 Tier",berths:72,fare:1.15,note:"Air-conditioned, bedding included, curtains on side berths."},
-"2A":{name:"AC 2 Tier",berths:54,fare:1.65,note:"Two berths per bay, curtains, quieter and roomier."},
-"1A":{name:"AC First",berths:24,fare:2.6,note:"Private cabins and coupes, doors that lock, attendant."},
-CC:{name:"Chair Car",berths:78,fare:0.85,note:"Reclining seats for day trains — no sleeping."},
-EC:{name:"Exec Chair Car",berths:56,fare:1.4,note:"Wider seats, more legroom, meals on some trains."},
+ SL:{name:"Sleeper",perKm:0.55,res:20,sf:30,note:"No AC. Fans, open windows, the classic overnight."},
+ "3A":{name:"AC 3 Tier",perKm:1.45,res:40,sf:45,note:"AC, bedding included, 6 berths per bay."},
+ "2A":{name:"AC 2 Tier",perKm:2.10,res:50,sf:45,note:"AC, bedding included, 4 berths per bay, curtains."},
+ "1A":{name:"AC First",perKm:3.55,res:60,sf:75,note:"Private cabin or coupe, bedding and meals on some trains."},
+ CC:{name:"Chair Car",perKm:1.75,res:40,sf:45,note:"Seated AC, for day trains."},
+ EC:{name:"Exec Chair Car",perKm:3.35,res:60,sf:75,note:"Wider seats, meals usually included."}
 };
 const PNR={
-CNF:{t:"Confirmed",d:"Your berth or seat is allotted. Check the chart for the coach and berth number."},
-RAC:{t:"Reservation Against Cancellation",d:"You may board and sit on a shared side-lower berth; a full berth comes if someone cancels."},
-WL:{t:"Waiting List",d:"No berth yet. Your number (WL 5…) moves up as others cancel; check the chart."},
-GNWL:{t:"General Waiting List",d:"The main queue for the starting station — moves fastest of the waiting lists."},
-PQWL:{t:"Pooled Quota Waiting List",d:"For small intermediate stations sharing one quota — moves slowly."},
-RLWL:{t:"Remote Location Waiting List",d:"For stations where the train stops briefly — moves very slowly."},
-TQWL:{t:"Tatkal Waiting List",d:"Tatkal tickets that did not confirm — rarely moves, and no refund if it stays waitlisted."},
+ CNF:{t:"Confirmed",d:"You have a berth. Coach and berth numbers appear after charting.",do:"Just board. Reach the platform 20 minutes early and check the coach position display."},
+ RAC:{t:"Reservation Against Cancellation",d:"You get half a berth — a seat by day, shared sleeping space by night. RAC almost always confirms after charting.",do:"Travel is allowed. Carry a bedsheet; you will likely get a full berth at chart time."},
+ WL:{t:"Waiting List",d:"No berth yet. Your number (WL 12, WL 5…) is your place in the queue — it moves up as others cancel.",do:"Wait for charting. If still WL on an e-ticket, it auto-cancels with a refund. A counter ticket lets you travel in general coach."},
+ GNWL:{t:"General Waiting List",d:"The most common waiting list, for tickets booked from the train's starting station. It moves fastest of all WL types.",do:"WL under 20 on a popular train usually clears. Over 50, keep a backup plan."},
+ PQWL:{t:"Pooled Quota Waiting List",d:"For short hops between two intermediate stations, sharing a small quota. It moves slowly.",do:"Book from the train's origin station instead, if you can — GNWL clears far better."},
+ RLWL:{t:"Remote Location Waiting List",d:"For stations where the train stops briefly and few berths are set aside. Moves slowly.",do:"Try booking from a bigger station nearby, or a different train."},
+ TQWL:{t:"Tatkal Waiting List",d:"Tatkal tickets that did not get a berth. They rarely confirm — Tatkal cancellations are uncommon.",do:"Do not count on it. Keep an alternative train or a bus ticket ready."},
  CK:{t:"Chart / Current Status",d:"Shown after charting: CNF with coach + berth, or RAC/WL final status.",do:"Check NTES or the IRCTC app after the first chart, about 4 hours before departure."}
 };
 const TATKAL_DRILL=[
@@ -482,3 +483,37 @@ const CHECKS=[
 const GUIDES=[
  {t:"Sleeper vs AC 3 Tier — which one?",b:"Sleeper is cheaper, airy and noisy; AC 3 Tier is cooler, quieter and comes with bedding. For an overnight Kozhikode – Bengaluru run, 3A is the comfortable default. Sleeper is fine for a daytime trip or when the budget matters more than sleep. In both, a lower berth is easier and an upper berth is more private."},
  {t:"Tatkal, step by step",b:"Tatkal opens one day before travel: 10:00 AM for AC classes, 11:00 AM for non-AC. Log in early, keep your passenger list saved, pay by UPI, and have a backup train ready. Tatkal fare is roughly 30% above normal, capped per class, and Tatkal tickets are almost never refunded on cancellation. A Tatkal waiting list (TQWL) rarely confirms — do not rely on it."},
+ {t:"What RAC really means",b:"RAC is not a waiting list. You are allowed to travel, and you get a seat — half of a side lower berth — during the day. After charting, most RAC passengers are given a full berth as cancellations free up space. Pack a light bedsheet and be ready to move berths when the TTE comes around."},
+ {t:"Your berth, your rights",b:"The TTE can allot berths only after charting. Lower berths are reserved for senior citizens and persons with disabilities at booking time. If someone is in your berth, show your ticket politely and ask the TTE — do not argue with a fellow passenger. Middle berths must be folded down between 10 PM and 6 AM, and up during the day."},
+ {t:"Food, water and the night",b:"Order food through IRCTC e-catering about two hours before your station, or buy at the boarding station — pantry cars stock less than you think. Carry a litre of water per person for every four hours. Keep a small bag with your phone, wallet, ID and charger beside you while you sleep, and the big bag locked or chained above."},
+ {t:"Refunds, the short version",b:"Cancel more than 48 hours ahead and you pay only a small flat charge (₹120–₹240 depending on class). Between 48 and 12 hours it is 25% of the fare; between 12 hours and charting, 50%. After the chart is made, no refund. A waiting-list e-ticket auto-cancels after charting and the refund lands in 3–7 working days."}
+];
+const CANCEL=[
+ ["AC First / Exec Chair",240],["AC 2 Tier / First AC",200],["AC 3 Tier / Chair Car",180],["Sleeper",120],["Second Sitting",60]
+];
+const SAMPLE_TRIPS=[
+ {from:"CLT",to:"SBC",date:"2026-12-19",cls:"3A",pax:1,pnr:"8234567890",status:"CNF",sample:true},
+ {from:"SBC",to:"CLT",date:"2026-12-20",cls:"SL",pax:1,pnr:"8234567891",status:"RAC",sample:true}
+];
+
+/* ---------- state ---------- */
+function defaultState(){return {trips:JSON.parse(JSON.stringify(SAMPLE_TRIPS)),checks:{},tatkal:{},samples:true,coach:"SL",pnr:"CNF",tk:"AC",visited:false};}
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))||defaultState();}catch(e){state=defaultState();}
+if(!state.trips)state=defaultState();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+window.RailKit={state};
+
+/* ---------- intro ---------- */
+const intro=$("#intro");
+function hideIntro(){intro.classList.add("done");}
+let introDone=false;
+function endIntro(){if(introDone)return;introDone=true;hideIntro();showCoach();}
+intro.addEventListener("click",endIntro);
+intro.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();endIntro();}});
+setTimeout(()=>{if(!state.visited){endIntro();}else{setTimeout(endIntro,1200);}}, state.visited?0:3800);
+
+/* ---------- coach tour ---------- */
+const TOUR=[
+ {t:"Plan the run",x:"Pick Kozhikode, Bengaluru or any of the 14 stations, choose your class, and save the journey with its PNR. The app works offline after that."},
+ {t:"Pick your berth",x:"Tap any berth on the coach map — lower, middle, upper, side — and see what it actually feels like before you book it."},

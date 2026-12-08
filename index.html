@@ -267,3 +267,54 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);fon
     <div class="sec-head"><span class="n">03</span><h2>Tatkal, without the panic</h2></div>
     <p class="sec-sub">Tatkal opens one day before the journey (not counting the journey day itself): 10:00 AM for AC classes, 11:00 AM for non-AC. The countdown below is to the next opening.</p>
     <div class="grid2">
+      <div class="card" style="background:var(--dark);color:#f7ead2;border-color:var(--dark)">
+        <div class="small" style="color:#cbb27a;font-weight:700;letter-spacing:.08em">NEXT TATKAL WINDOW OPENS IN</div>
+        <div class="big-clock" id="tatkalClock">--:--:--</div>
+        <div class="row mt12">
+          <button class="btn sm gold" type="button" data-tk="AC">AC · 10:00 AM</button>
+          <button class="btn sm ghost" type="button" data-tk="NAC" style="color:#f7ead2;border-color:#6b563e">Non-AC · 11:00 AM</button>
+        </div>
+        <p class="small mt12" style="color:#d9c39a" id="tatkalNote">AC Tatkal opens at 10:00 AM, one day before travel. Premium is about 30% over the normal fare, with a minimum and maximum cap per class.</p>
+      </div>
+      <div class="card">
+        <b style="font-size:16px">The 5-minute Tatkal drill</b>
+        <div id="tatkalList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · PNR DECODER -->
+  <section id="sec-pnr">
+    <div class="sec-head"><span class="n">04</span><h2>Decode your PNR</h2></div>
+    <p class="sec-sub">Tap a status. This is what the railway actually means — and what you should do next.</p>
+    <div class="pnr-grid" id="pnrGrid"></div>
+    <div class="card mt16" id="pnrCard"></div>
+    <div class="card mt16">
+      <b style="font-size:16px">The chart timeline</b>
+      <div class="mt12">
+        <div class="kv"><span>Booking opens (ARP)</span><b>120 days before departure</b></div>
+        <div class="kv"><span>First chart prepared</span><b>About 4 hours before departure</b></div>
+        <div class="kv"><span>Second / final chart</span><b>About 30 minutes before departure</b></div>
+        <div class="kv"><span>Waiting-list e-ticket after charting</span><b>Auto-cancelled, refund in 3–7 days</b></div>
+        <div class="kv"><span>Counter (PRS) waiting ticket</span><b>Valid to travel in general coach only</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · FARE ESTIMATOR -->
+  <section id="sec-fare">
+    <div class="sec-head"><span class="n">05</span><h2>What will the ticket cost?</h2></div>
+    <p class="sec-sub">A rough estimate from distance and class, using typical base fares plus reservation and superfast charges. IRCTC shows the exact fare at booking time — use this to sanity-check it.</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="grid2">
+          <div><label class="fl" for="fareKm">Distance (km)</label><input type="number" id="fareKm" min="10" max="3000" value="370"></div>
+          <div><label class="fl" for="fareClass">Class</label><select id="fareClass">
+            <option value="SL">Sleeper (SL)</option><option value="3A" selected>AC 3 Tier (3A)</option>
+            <option value="2A">AC 2 Tier (2A)</option><option value="1A">AC First (1A)</option>
+            <option value="CC">Chair Car (CC)</option><option value="EC">Exec Chair Car (EC)</option>
+          </select></div>
+        </div>
+        <div class="mt16"><label class="fl" for="farePax">Passengers</label><input type="number" id="farePax" min="1" max="6" value="1"></div>
+        <div class="mt16">
+          <label class="fl">Quick distances</label>

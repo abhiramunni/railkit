@@ -267,7 +267,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);fon
     <div class="sec-head"><span class="n">03</span><h2>Tatkal, without the panic</h2></div>
     <p class="sec-sub">Tatkal opens one day before the journey (not counting the journey day itself): 10:00 AM for AC classes, 11:00 AM for non-AC. The countdown below is to the next opening.</p>
     <div class="grid2">
-      <div class="card" style="background:var(--dark);color:#f7ead2;border-color:var(--dark)">
+            <div class="card" style="background:var(--dark);color:#f7ead2;border-color:var(--dark)">
         <div class="small" style="color:#cbb27a;font-weight:700;letter-spacing:.08em">NEXT TATKAL WINDOW OPENS IN</div>
         <div class="big-clock" id="tatkalClock">--:--:--</div>
         <div class="row mt12">
@@ -318,3 +318,54 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);fon
         <div class="mt16"><label class="fl" for="farePax">Passengers</label><input type="number" id="farePax" min="1" max="6" value="1"></div>
         <div class="mt16">
           <label class="fl">Quick distances</label>
+          <div class="row">
+            <button class="btn sm ghost" type="button" data-km="370">Kozhikode → Bengaluru · 370</button>
+            <button class="btn sm ghost" type="button" data-km="560">Ernakulam → Bengaluru · 560</button>
+            <button class="btn sm ghost" type="button" data-km="690">Kozhikode → Chennai · 690</button>
+          </div>
+        </div>
+        <p class="tiny muted mt16">No GST on train passenger fares. Tatkal adds roughly 30% (capped per class). Concessions for senior citizens and persons with disabilities apply on the base fare.</p>
+      </div>
+      <div class="card" id="fareOut"></div>
+    </div>
+    <div class="card mt16">
+      <b style="font-size:16px">Cancellation charges, at a glance</b>
+      <p class="small muted mt8">Per passenger, as per IRCTC rules. Cancel more than 48 hours ahead and you only pay the flat charge below.</p>
+      <div class="mt12" id="cancelTable"></div>
+    </div>
+  </section>
+
+  <!-- 6 · CHECKLIST + FOOD -->
+  <section id="sec-check">
+    <div class="sec-head"><span class="n">06</span><h2>Before you leave home</h2></div>
+    <p class="sec-sub">Twelve small things that stop the usual train-day stress. Tick them off — they are saved on this device.</p>
+    <div class="grid2">
+      <div class="card">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="none" stroke="#e5d5b8" stroke-width="8"/><circle id="chkRing" cx="40" cy="40" r="34" fill="none" stroke="#a67c2e" stroke-width="8" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6" transform="rotate(-90 40 40)"/></svg>
+          <div><b id="chkCount" style="font-size:20px;font-family:Fraunces,serif">0 of 12 done</b><div class="small muted">Tap a task to tick it. Untick to undo.</div></div>
+        </div>
+        <div class="mt12" id="checkList"></div>
+      </div>
+      <div>
+        <div class="flat">
+          <img src="railkit-flatlay.webp" alt="A railway ticket, steel chai glass, book and earphones laid out for a train journey" onerror="this.style.display='none'">
+          <div class="cap">Pack light. The berth is smaller than you think.</div>
+        </div>
+        <div class="card mt16">
+          <b style="font-size:16px">Food on the train</b>
+          <div class="mt12">
+            <div class="kv"><span>Pantry car / e-catering</span><b>Order on IRCTC e-catering, 2 hrs ahead</b></div>
+            <div class="kv"><span>Station food</span><b>Buy before boarding — coaches sell little</b></div>
+            <div class="kv"><span>Water</span><b>1 litre per person per 4 hours</b></div>
+            <div class="kv"><span>Chai &amp; snacks</span><b>Vendors pass roughly every hour</b></div>
+            <div class="kv"><span>Jain / veg meals</span><b>Available on e-catering — book early</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · GUIDES -->
+  <section id="sec-guides">
+    <div class="sec-head"><span class="n">07</span><h2>Good to know</h2></div>

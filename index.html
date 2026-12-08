@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RailKit — Train Travel, Sorted</title>
-<meta name="description" content="Plan a train journey, pick the berth you actually want, beat Tatkal, decode your PNR and know the fare before you book — all on your device.">
+<meta name="description" content="Plan a train journey, pick the right berth, beat Tatkal, decode your PNR and know the fare before you book — all on your device.">
 <meta name="theme-color" content="#2b1d12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +45,7 @@ a{color:var(--bronze)}
 #intro .skip{position:absolute;bottom:26px;right:22px;background:rgba(250,243,231,.12);border:1px solid rgba(250,243,231,.4);color:#f7ead2;padding:8px 16px;border-radius:99px;font-size:13px;font-weight:600}
 @keyframes fill{to{width:100%}}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-#intro.done{dy:none}
+#intro.done{display:none}
 /* ---------- header ---------- */
 header{position:sticky;top:0;z-index:60;background:rgba(250,243,231,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .hd{display:flex;align-items:center;gap:14px;padding:12px 0}
@@ -57,7 +57,7 @@ header{position:sticky;top:0;z-index:60;background:rgba(250,243,231,.92);backdro
 .clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;background:var(--dark);color:#f0cd7a;padding:8px 12px;border-radius:99px;white-space:nowrap}
 .clock small{display:block;font-size:10px;color:#cbb27a;font-weight:600;letter-spacing:.08em}
 /* ---------- hero ---------- */
-.hero{positioative;border-radius:0 0 28px 28px;overflow:hidden;margin-bottom:22px}
+.hero{position:relative;border-radius:0 0 28px 28px;overflow:hidden;margin-bottom:22px}
 .hero img{width:100%;height:340px;object-fit:cover;animation:kb 24s ease-in-out infinite alternate}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.12) translateX(-1.5%)}}
 .hero .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,6,.15),rgba(20,12,6,.78))}
@@ -421,7 +421,7 @@ const KEY="railkit-v1";
 function safeScroll(el){try{el&&el.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}}
 let toastT=null;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600);}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 
 /* ---------- data ---------- */
 const STATIONS=[

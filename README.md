@@ -30,3 +30,4 @@ Plan a train journey, pick the berth you actually want, beat the Tatkal rush, de
 
 - Single HTML file, vanilla JS, Fraunces + Inter, warm editorial palette (ivory paper, espresso ink, bronze/gold).
 - QA: 67/67 headless jsdom assertions (`qa-test.js`), `node --check` clean, zero uncaught JS errors.
+QA: 67/67 jsdom assertions, node --check clean, zero uncaught JS errors (8 Dec 2026).

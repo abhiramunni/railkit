@@ -267,7 +267,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);fon
     <div class="sec-head"><span class="n">03</span><h2>Tatkal, without the panic</h2></div>
     <p class="sec-sub">Tatkal opens one day before the journey (not counting the journey day itself): 10:00 AM for AC classes, 11:00 AM for non-AC. The countdown below is to the next opening.</p>
     <div class="grid2">
-            <div class="card" style="background:var(--dark);color:#f7ead2;border-color:var(--dark)">
+                  <div class="card" style="background:var(--dark);color:#f7ead2;border-color:var(--dark)">
         <div class="small" style="color:#cbb27a;font-weight:700;letter-spacing:.08em">NEXT TATKAL WINDOW OPENS IN</div>
         <div class="big-clock" id="tatkalClock">--:--:--</div>
         <div class="row mt12">
@@ -369,3 +369,62 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);fon
   <!-- 7 · GUIDES -->
   <section id="sec-guides">
     <div class="sec-head"><span class="n">07</span><h2>Good to know</h2></div>
+    <p class="sec-sub">Six plain-language guides, written for someone boarding for the first time — and useful even if it is your fiftieth.</p>
+    <div id="guides"></div>
+  </section>
+
+  <!-- 8 · MY TRIPS + SETTINGS -->
+  <section id="sec-settings">
+    <div class="card">
+      <div class="row"><b style="font-size:17px">Your copy &amp; your data</b><span class="pill grey">Saved only on this device</span></div>
+      <p class="small muted mt8">Everything you save — journeys, checklist ticks, Tatkal drill — lives in this browser's localStorage. Nothing is uploaded anywhere.</p>
+      <div class="row mt16">
+        <button class="btn" id="copyBtn" type="button">Copy my trip summary</button>
+        <button class="btn ghost" id="removeSamplesBtn" type="button">Remove sample journeys</button>
+        <button class="btn ghost" id="eraseBtn" type="button">Erase everything</button>
+      </div>
+      <p class="tiny muted mt16">Fares, timings and rules are indicative, checked 8 Dec 2026. Indian Railways changes timetables and charges — confirm on irctc.co.in or NTES before you travel.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b class="serif" style="color:var(--ink);font-size:16px">RailKit</b>
+    <p class="mt8">Built as a single self-contained page. No account, no backend, no tracking. Rates and rules are indicative — the railway's own sites are the final word.</p>
+    <p class="mt8">Made for the Kozhikode ↔ Bengaluru run, and every Indian train after it.</p>
+  </div>
+</footer>
+
+<!-- COACH TOUR -->
+<div id="coach" role="dialog" aria-label="Quick tour">
+  <div class="box">
+    <span class="pill gold" id="coachStep">Step 1 of 3</span>
+    <h3 class="mt8" id="coachTitle"></h3>
+    <p class="muted" id="coachText" style="font-size:15px"></p>
+    <div class="dots" id="coachDots"><i class="on"></i><i></i><i></i></div>
+    <div class="row">
+      <button class="btn ghost sm" id="coachSkip" type="button">Skip tour</button>
+      <div style="flex:1"></div>
+      <button class="btn gold sm" id="coachNext" type="button">Next</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const KEY="railkit-v1";
+function safeScroll(el){try{el&&el.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}}
+let toastT=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600);}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* ---------- data ---------- */
+const STATIONS=[
+ {c:"CLT",n:"Kozhikode"},{c:"SBC",n:"KSR Bengaluru"},{c:"YPR",n:"Yesvantpur"},{c:"ERS",n:"Ernakulam Jn"},
+ {c:"MAS",n:"Chennai Central"},{c:"MAQ",n:"Mangaluru Central"},{c:"CAN",n:"Kannur"},{c:"TCR",n:"Thrissur"},
+ {c:"PGT",n:"Palakkad Jn"},{c:"CBE",n:"Coimbatore Jn"},{c:"SA",n:"Salem Jn"},{c:"TPTY",n:"Tirupati"},

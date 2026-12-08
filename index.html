@@ -667,3 +667,49 @@ renderPnrGrid();
 
 /* ---------- fare ---------- */
 function renderFare(){
+  const km=+$("#fareKm").value||0, cls=$("#fareClass").value, pax=+$("#farePax").value||1;
+  const ci=CLASS_INFO[cls];
+  const base=km*ci.perKm, total=(base+ci.res+ci.sf)*pax;
+  $("#fareOut").innerHTML='<div class="row"><b style="font-size:17px">Estimated fare</b><span class="pill gold">'+esc(ci.name)+'</span></div>'
+   +'<div class="mt12"><div class="kv"><span>Base fare ('+km+' km × ₹'+ci.perKm.toFixed(2)+'/km)</span><b>'+inr(base*pax)+'</b></div>'
+   +'<div class="kv"><span>Reservation charge</span><b>'+inr(ci.res*pax)+'</b></div>'
+   +'<div class="kv"><span>Superfast surcharge</span><b>'+inr(ci.sf*pax)+'</b></div>'
+   +'<div class="kv"><span>Passengers</span><b>'+pax+'</b></div>'
+   +'<div class="kv" style="font-size:17px"><span><b>Total (estimate)</b></span><b>'+inr(total)+'</b></div></div>'
+   +'<p class="small muted mt12">'+esc(ci.note)+' Tatkal would add roughly 30% to the base fare. IRCTC shows the exact fare at booking.</p>';
+}
+["#fareKm","#fareClass","#farePax"].forEach(s=>$(s).addEventListener("input",renderFare));
+$$("[data-km]").forEach(b=>b.addEventListener("click",()=>{$("#fareKm").value=b.dataset.km;renderFare();}));
+renderFare();
+$("#cancelTable").innerHTML=CANCEL.map(c=>'<div class="kv"><span>'+esc(c[0])+'</span><b>'+inr(c[1])+' flat, if cancelled 48+ hrs ahead</b></div>').join("")
+ +'<p class="small muted mt12">48 hrs – 12 hrs before departure: 25% of the fare (minimum the flat charge). 12 hrs – charting: 50%. After the chart is prepared: no refund.</p>';
+
+/* ---------- checklist ---------- */
+function renderChecks(){
+  const done=CHECKS.filter((c,i)=>state.checks[i]).length;
+  $("#chkCount").textContent=done+" of "+CHECKS.length+" done";
+  $("#chkRing").style.strokeDashoffset=(213.6*(1-done/CHECKS.length)).toFixed(1);
+  $("#checkList").innerHTML=CHECKS.map((c,i)=>{
+    const d=!!state.checks[i];
+    return '<label class="chk'+(d?" done":"")+'"><input type="checkbox" data-chk="'+i+'"'+(d?" checked":"")+'><span><span class="t">'+esc(c.t)+'</span><br><span class="d">'+esc(c.d)+'</span></span></label>';
+  }).join("");
+  $$("#checkList input").forEach(inp=>inp.addEventListener("change",()=>{
+    state.checks[inp.dataset.chk]=inp.checked;save();renderChecks();
+  }));
+}
+renderChecks();
+
+/* ---------- guides ---------- */
+$("#guides").innerHTML=GUIDES.map((g,i)=>'<div class="acc"><button type="button" data-acc="'+i+'"><span>'+esc(g.t)+'</span><span class="chev">▼</span></button><div class="body">'+esc(g.b)+'</div></div>').join("");
+$$("[data-acc]").forEach(b=>b.addEventListener("click",()=>{
+  const acc=b.parentElement, open=acc.classList.contains("open");
+  $$(".acc").forEach(a=>a.classList.remove("open"));
+  if(!open)acc.classList.add("open");
+}));
+
+/* ---------- settings ---------- */
+$("#copyBtn").addEventListener("click",()=>{
+  const lines=["RAILKIT — MY TRIP SUMMARY"];
+  state.trips.forEach(t=>lines.push(stnName(t.from)+" → "+stnName(t.to)+" · "+t.date+" · "+CLASS_INFO[t.cls].name+" · "+t.pax+" traveller(s) · PNR "+(t.pnr||"—")+" · "+t.status));
+  const done=CHECKS.filter((c,i)=>state.checks[i]).length;
+  lines.push("Checklist: "+done+" of "+CHECKS.length+" done");

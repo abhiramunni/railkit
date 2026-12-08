@@ -215,3 +215,55 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);fon
     <div class="card">
       <div class="stn-grid">
         <div><label class="fl" for="fromStn">From</label><select id="fromStn"></select></div>
+        <button class="swap" id="swapBtn" type="button" aria-label="Swap stations">⇄</button>
+        <div><label class="fl" for="toStn">To</label><select id="toStn"></select></div>
+      </div>
+      <div class="grid3 mt16">
+        <div><label class="fl" for="travelDate">Travel date</label><input type="date" id="travelDate"></div>
+        <div><label class="fl" for="travelClass">Class</label><select id="travelClass">
+          <option value="SL">Sleeper (SL)</option><option value="3A" selected>AC 3 Tier (3A)</option>
+          <option value="2A">AC 2 Tier (2A)</option><option value="1A">AC First (1A)</option>
+          <option value="CC">Chair Car (CC)</option><option value="EC">Exec Chair Car (EC)</option>
+        </select></div>
+        <div><label class="fl" for="travellers">Travellers</label><input type="number" id="travellers" min="1" max="6" value="1"></div>
+      </div>
+      <div id="routeOut" class="mt16"></div>
+      <div class="row mt16">
+        <button class="btn gold" id="saveTripBtn" type="button">Save this journey</button>
+        <button class="btn ghost" id="clearTripsBtn" type="button">Clear saved journeys</button>
+      </div>
+      <div id="tripList" class="mt16"></div>
+    </div>
+  </section>
+
+  <!-- 2 · COACH EXPLORER -->
+  <section id="sec-coach">
+    <div class="sec-head"><span class="n">02</span><h2>Pick your berth</h2></div>
+    <p class="sec-sub">Tap any berth to see what it really means. Lower berths are the easiest to get in and out of, upper berths are the most private, side berths are shorter and narrower.</p>
+    <div class="coach-tabs" role="tablist">
+      <button type="button" data-coach="SL" class="on">Sleeper · 72 berths</button>
+      <button type="button" data-coach="3A">AC 3 Tier · 64 berths</button>
+    </div>
+    <div class="coach">
+      <div class="cname" id="coachName">Sleeper coach (SL)</div>
+      <div class="small" style="color:#d9c39a">Tap a berth. The door is on the left; berth 1 is nearest the door.</div>
+      <div class="bays" id="bays"></div>
+      <div class="legend">
+        <span><i style="background:#7ba05b"></i>Lower</span>
+        <span><i style="background:#c98a3c"></i>Upper</span>
+        <span><i style="background:#8a7fd6"></i>Side upper</span>
+        <span><i style="background:#d67f7f"></i>Side lower</span>
+        <span><i style="background:#5c4632"></i>Middle (SL only)</span>
+      </div>
+    </div>
+    <div class="card mt16" id="berthCard">
+      <div class="row"><b style="font-size:17px">Berth 32 — Side Lower</b><span class="pill gold">Good for daytime</span></div>
+      <p class="mt8 muted" style="font-size:14.5px">Tap any berth on the coach above and this card explains it: how it feels, who it suits, and what to watch for.</p>
+    </div>
+  </section>
+
+  <!-- 3 · TATKAL -->
+  <section id="sec-tatkal">
+    <div class="sec-head"><span class="n">03</span><h2>Tatkal, without the panic</h2></div>
+    <p class="sec-sub">Tatkal opens one day before the journey (not counting the journey day itself): 10:00 AM for AC classes, 11:00 AM for non-AC. The countdown below is to the next opening.</p>
+    <div class="grid2">

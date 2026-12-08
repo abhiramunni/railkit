@@ -713,3 +713,21 @@ $("#copyBtn").addEventListener("click",()=>{
   state.trips.forEach(t=>lines.push(stnName(t.from)+" → "+stnName(t.to)+" · "+t.date+" · "+CLASS_INFO[t.cls].name+" · "+t.pax+" traveller(s) · PNR "+(t.pnr||"—")+" · "+t.status));
   const done=CHECKS.filter((c,i)=>state.checks[i]).length;
   lines.push("Checklist: "+done+" of "+CHECKS.length+" done");
+  lines.push("Tatkal: AC opens 10:00 AM, non-AC 11:00 AM, one day before travel.");
+  const txt=lines.join("\n");
+  const done2=()=>toast("Trip summary copied");
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done2,()=>{toast("Copy blocked — select the text manually");});}
+  else{const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done2();}catch(e){toast("Copy blocked");}ta.remove();}
+});
+$("#removeSamplesBtn").addEventListener("click",()=>{
+  state.trips=state.trips.filter(t=>!t.sample);state.samples=false;save();renderTrips();toast("Sample journeys removed");
+});
+$("#eraseBtn").addEventListener("click",()=>{
+  if(!confirm("Erase everything RailKit saved on this device?"))return;
+  localStorage.removeItem(KEY);state=defaultState();window.RailKit.state=state;save();
+  renderTrips();renderChecks();renderTatkal();renderPnrGrid();renderCoach();renderFare();
+  toast("Everything erased");
+});
+</script>
+</body>
+</html>

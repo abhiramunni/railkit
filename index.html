@@ -610,3 +610,60 @@ function renderCoach(){
   const wrap=$("#bays"); wrap.innerHTML="";
   for(let b=0;b<baysN;b++){
     const bay=document.createElement("div"); bay.className="bay";
+    for(let i=1;i<=8;i++){
+      const n=b*8+i, ty=berthType(n);
+      const el=document.createElement("button");
+      el.type="button"; el.className="berth "+ty.toLowerCase();
+      el.innerHTML=n+"<small>"+ty+"</small>";
+      el.addEventListener("click",()=>{$$(".berth").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");showBerth(n,ty);});
+      bay.appendChild(el);
+    }
+    wrap.appendChild(bay);
+  }
+  showBerth(32,"SL");
+}
+function showBerth(n,ty){
+  const info=BERTH_INFO[ty];
+  $("#berthCard").innerHTML='<div class="row"><b style="font-size:17px">Berth '+n+' — '+info.name+'</b><span class="pill '+info.cls+'">'+info.tag+'</span></div><p class="mt8" style="font-size:14.5px;color:var(--ink2)">'+info.d+'</p>';
+}
+$$(".coach-tabs button").forEach(b=>b.addEventListener("click",()=>{
+  $$(".coach-tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+  state.coach=b.dataset.coach;save();renderCoach();
+}));
+renderCoach();
+
+/* ---------- tatkal ---------- */
+function renderTatkal(){
+  $("#tatkalList").innerHTML=TATKAL_DRILL.map((s,i)=>{
+    const done=!!state.tatkal[i];
+    return '<label class="chk'+(done?" done":"")+'"><input type="checkbox" data-tk-i="'+i+'"'+(done?" checked":"")+'><span><span class="t">'+esc(s.t)+'</span><br><span class="d">'+esc(s.d)+'</span></span></label>';
+  }).join("");
+  $$("#tatkalList input").forEach(inp=>inp.addEventListener("change",()=>{
+    state.tatkal[inp.dataset.tkI]=inp.checked;save();renderTatkal();
+  }));
+  $$("[data-tk]").forEach(b=>{
+    const on=state.tk===b.dataset.tk;
+    b.classList.toggle("gold",on); b.classList.toggle("ghost",!on);
+    if(on)b.style.color=""; else b.style.color="#f7ead2";
+  });
+  $("#tatkalNote").textContent=state.tk==="AC"
+    ?"AC Tatkal opens at 10:00 AM, one day before travel. Premium is about 30% over the normal fare, with a minimum and maximum cap per class."
+    :"Non-AC Tatkal opens at 11:00 AM, one day before travel. Premium is about 30% over the normal fare, with a minimum and maximum cap per class.";
+}
+$$("[data-tk]").forEach(b=>b.addEventListener("click",()=>{state.tk=b.dataset.tk;save();renderTatkal();tickClock();}));
+renderTatkal();
+
+/* ---------- PNR ---------- */
+function renderPnrGrid(){
+  $("#pnrGrid").innerHTML=Object.keys(PNR).map(k=>'<button type="button" class="pnr-chip'+(state.pnr===k?" on":"")+'" data-pnr="'+k+'"><b>'+k+'</b><span>'+esc(PNR[k].t)+'</span></button>').join("");
+  $$("#pnrGrid [data-pnr]").forEach(b=>b.addEventListener("click",()=>{state.pnr=b.dataset.pnr;save();renderPnrGrid();}));
+  const p=PNR[state.pnr];
+  const tone=state.pnr==="CNF"?"green":state.pnr==="RAC"?"gold":"red";
+  $("#pnrCard").innerHTML='<div class="row"><b style="font-size:18px">'+state.pnr+' — '+esc(p.t)+'</b><span class="pill '+tone+'">'+(state.pnr==="CNF"?"You are travelling":state.pnr==="RAC"?"You are travelling":"Wait and watch")+'</span></div>'
+   +'<p class="mt8" style="font-size:15px;color:var(--ink2)">'+esc(p.d)+'</p>'
+   +'<p class="mt8" style="font-size:15px"><b>What to do:</b> '+esc(p.do)+'</p>';
+}
+renderPnrGrid();
+
+/* ---------- fare ---------- */
+function renderFare(){
